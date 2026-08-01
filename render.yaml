@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cardcheck-api
+    runtime: docker
+
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    healthCheckPath: /health
+
+    envVars:
+      - key: APP_ENV
+        value: production
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: ALLOWED_ORIGINS
+        sync: false

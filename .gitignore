@@ -1,0 +1,4 @@
+.env
+cardCheck
+tmp/
+.DS_Store

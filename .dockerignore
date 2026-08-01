@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+README.md
+tmp/
+*.log
+*.csv
+cardCheck
+cardcheck-api
+node_modules/
