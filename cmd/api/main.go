@@ -31,38 +31,38 @@ func main() {
 		log.Fatalf("failed to seed BIN profiles: %v", err)
 	}
 
-	router := httpserver.NewRouter(db.Pool, cfg.AllowedOrigins,)
+	router := httpserver.NewRouter(db.Pool, cfg.AllowedOrigins)
 
 	server := &http.Server{
-		Addr: ":" + cfg.Port,
-		Handler: router,
+		Addr:              ":" + cfg.Port,
+		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout: 10 * time.Second,
-		WriteTimeout: 15 * time.Second,
-		IdleTimeout: 60 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
-	serverErros := make(chan error, 1)
+	serverErrors := make(chan error, 1)
 
-	go func ()  {
-		log.Printf("cardCheck API running %s mode on ports %s",
-		cfg.AppEnv,
-		cfg.Port,
-	)
-	serverErros <- server.ListenAndServe()
+	go func() {
+		log.Printf(
+			"cardCheck API running %s mode on ports %s",
+			cfg.AppEnv,
+			cfg.Port,
+		)
+		serverErrors <- server.ListenAndServe()
 	}()
 
 	shutdownSignals := make(chan os.Signal, 1)
 
-	signal.Notify(shutdownSignals, syscall.SIGINT, syscall.SIGTERM,)
+	signal.Notify(shutdownSignals, syscall.SIGINT, syscall.SIGTERM)
 
-
-	select{
-	case err := <- serverErros:
-		if !errors.Is(err, http.ErrServerClosed){
+	select {
+	case err := <-serverErrors:
+		if !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("server failed: %v", err)
 		}
-		case signalReceived := <-shutdownSignals:
+	case signalReceived := <-shutdownSignals:
 		log.Printf("shutdown signal received: %s", signalReceived)
 
 		shutdownCtx, cancel := context.WithTimeout(
@@ -81,5 +81,4 @@ func main() {
 	}
 
 	log.Println("cardCheck API stopped")
-
 }
