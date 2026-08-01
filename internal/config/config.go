@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -9,9 +10,9 @@ import (
 )
 
 type Config struct {
-	AppEnv      string
-	Port        string
-	DatabaseURL string
+	AppEnv        string
+	Port          string
+	DatabaseURL   string
 	AllowedOrigins []string
 }
 
@@ -20,10 +21,11 @@ func Load() Config {
 		log.Println("No .env file found, using system environment variables")
 	}
 
-	return Config{
+	cfg := Config{
 		AppEnv:      getEnv("APP_ENV", "development"),
-		Port:        getEnv("PORT", "8098"),
+		Port:        getEnv("PORT", "8097"),
 		DatabaseURL: getEnv("DATABASE_URL", ""),
+
 		AllowedOrigins: parseCommaSeparated(
 			getEnv(
 				"ALLOWED_ORIGINS",
@@ -31,10 +33,33 @@ func Load() Config {
 			),
 		),
 	}
+
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("invalid configuration: %v", err)
+	}
+
+	return cfg
+}
+
+func (cfg Config) Validate() error {
+	if strings.TrimSpace(cfg.Port) == "" {
+		return fmt.Errorf("PORT is required")
+	}
+
+	if strings.TrimSpace(cfg.DatabaseURL) == "" {
+		return fmt.Errorf("DATABASE_URL is required")
+	}
+
+	if len(cfg.AllowedOrigins) == 0 {
+		return fmt.Errorf("at least one ALLOWED_ORIGINS value is required")
+	}
+
+	return nil
 }
 
 func getEnv(key, fallback string) string {
-	value := os.Getenv(key)
+	value := strings.TrimSpace(os.Getenv(key))
+
 	if value == "" {
 		return fallback
 	}
@@ -42,8 +67,7 @@ func getEnv(key, fallback string) string {
 	return value
 }
 
-
-func parseCommaSeparated(value string) []string{
+func parseCommaSeparated(value string) []string {
 	parts := strings.Split(value, ",")
 	result := make([]string, 0, len(parts))
 
