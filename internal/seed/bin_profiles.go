@@ -40,7 +40,10 @@ func SeedBINProfiles(ctx context.Context, db *pgxpool.Pool) error {
 		('535825', 'Rhein Demo Financial', 'Germany', 'DE', 'EUR', 'Mastercard', 'debit', 'low'),
 		('450875', 'Southern Cross Demo Bank', 'Australia', 'AU', 'AUD', 'Visa', 'credit', 'low'),
 		('526219', 'Lion City Demo Bank', 'Singapore', 'SG', 'SGD', 'Mastercard', 'credit', 'medium')
-		ON CONFLICT (bin_prefix) DO NOTHING;
+		('371449', 'American Express Demo Bank', 'United States', 'US', 'USD', 'American Express', 'credit', 'low'),
+		('555555', 'Mastercard Demo Bank', 'United States', 'US', 'USD', 'Mastercard', 'credit', 'low'),
+		('353011', 'JCB Demo Bank', 'Japan', 'JP', 'JPY', 'JCB', 'credit', 'low'),
+		('601111', 'Discover Demo Bank', 'United States', 'US', 'USD', 'Discover', 'credit', 'low'),
 	`)
 	if err != nil {
 		return err
